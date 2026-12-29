@@ -21,3 +21,14 @@ Edite `PERSONA.md` e use `murilinho start` na mesma pasta. Se usar Claude, selec
 Na pasta do perfil, execute `murilinho drain` e aguarde `murilinho status` informar que o controlador está inativo. Atualize com `brew upgrade omurilo/tap/murilinho`, depois rode `murilinho start`. O Homebrew gerencia o executável. Nunca mantenha dois controladores no mesmo perfil.
 
 O [código-fonte](https://github.com/omurilo/murilinho) é distribuído sob MPL-2.0. A fórmula usa o binário oficial e verifica seu checksum.
+
+## Prévia histórica RC.1
+
+Para testar especificamente a [v1.0.0-rc.1](https://github.com/omurilo/murilinho/releases/tag/v1.0.0-rc.1), use a fórmula separada para macOS com Apple Silicon.
+
+```sh
+brew install omurilo/tap/murilinho-rc1
+"$(brew --prefix omurilo/tap/murilinho-rc1)/bin/murilinho" --help
+```
+
+Essa prévia fica isolada (`keg-only`) e não substitui o comando padrão. Use um perfil novo para testes. Evite abrir um banco de versões posteriores com a RC.1.
