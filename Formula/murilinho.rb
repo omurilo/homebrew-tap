@@ -1,9 +1,9 @@
 class Murilinho < Formula
   desc "Personal Slack assistant with local AI agents"
   homepage "https://github.com/omurilo/murilinho"
-  url "https://github.com/omurilo/murilinho/releases/download/v1.0.3/murilinho-darwin-arm64.zip"
-  version "1.0.3"
-  sha256 "2f32c84aeb3cf1399e136ff2dbf735f7b9da59259d968ff4e7a6e668bbee75db"
+  url "https://github.com/omurilo/murilinho/releases/download/v1.0.4/murilinho-darwin-arm64.zip"
+  version "1.0.4"
+  sha256 "9e67d59d529fd324e563395353b08baa305fc7f15873f245cd5f46425525785d"
   license "MPL-2.0"
 
   depends_on arch: :arm64
