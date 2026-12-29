@@ -1,0 +1,63 @@
+name: Atualizar versão estável
+on:
+  schedule:
+    - cron: '13,43 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: stable-formula
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Testar rejeição de pacotes inválidos
+        run: ./scripts/test.sh
+      - name: Verificar pacote e atualizar a fórmula
+        env:
+          AUTO_MERGE: ${{ vars.TAP_AUTO_MERGE }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ./scripts/update.sh
+          file=Formula/murilinho.rb
+          if git diff --quiet -- "$file"; then exit 0; fi
+          version=$(sed -n 's/^  version "\(.*\)"$/\1/p' "$file")
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          branch="stable/v$version"
+          base=$(git rev-parse HEAD)
+          git add -- "$file"
+          git diff --cached --check
+          tree=$(git write-tree)
+          remote="refs/heads/$branch"
+          gh auth setup-git
+          if git ls-remote --exit-code --heads origin "$remote" >/dev/null; then
+            git fetch -q origin "$remote"
+            test "$(git rev-parse FETCH_HEAD^{tree})" = "$tree"
+            test "$(git rev-parse FETCH_HEAD^)" = "$base"
+            head=$(git rev-parse FETCH_HEAD)
+          else
+            git -c user.name=Murilinho -c user.email='' commit -qm "Atualiza o Murilinho para v$version"
+            head=$(git rev-parse HEAD)
+            git push -q origin "HEAD:$remote"
+          fi
+          pr=$(gh pr list --head "$branch" --base main --state all --json number --jq '.[0].number // empty')
+          if [[ -z "$pr" ]]; then
+            pr=$(gh pr create --base main --head "$branch" --title "Murilinho v$version" --body "Pacote oficial verificado por assinatura Ed25519 e SHA-256. https://github.com/omurilo/murilinho/releases/tag/v$version")
+          fi
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$base"
+          test "$(gh pr view "$pr" --json headRefOid --jq .headRefOid)" = "$head"
+          if [[ "$AUTO_MERGE" == true ]]; then
+            gh pr merge "$pr" --merge --match-head-commit "$head"
+          fi
