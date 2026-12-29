@@ -1,6 +1,6 @@
 # Murilinho para Homebrew
 
-Distribuição para macOS em Macs com Apple Silicon. A fórmula atual disponibiliza a prévia **v1.0.0-rc.2**. Consulte as [notas do release](https://github.com/omurilo/murilinho/releases/tag/v1.0.0-rc.2) antes de usar.
+Distribuição para macOS em Macs com Apple Silicon. A fórmula acompanha as [versões estáveis](https://github.com/omurilo/murilinho/releases/latest) do Murilinho.
 
 ## Instalação
 
@@ -21,3 +21,13 @@ Edite `PERSONA.md` e use `murilinho start` na mesma pasta. Se usar Claude, selec
 Na pasta do perfil, execute `murilinho drain` e aguarde `murilinho status` informar que o controlador está inativo. Atualize com `brew upgrade omurilo/tap/murilinho`, depois rode `murilinho start`. O Homebrew gerencia o executável. Nunca mantenha dois controladores no mesmo perfil.
 
 O [código-fonte](https://github.com/omurilo/murilinho) é distribuído sob MPL-2.0. A fórmula usa o binário oficial e verifica seu checksum.
+
+## Sincronização do tap
+
+O workflow **Atualizar versão estável** consulta o último release estável a cada 30 minutos. Também pode ser iniciado manualmente em Actions na branch principal. O GitHub pode atrasar execuções agendadas.
+
+O script aceita tags no formato `vX.Y.Z`, bloqueia downgrades e verifica o ZIP, o SHA-256 e a assinatura Ed25519 vinculada à tag e ao nome do pacote. A chave pública em `release-public.pem` fica fixada no tap. Uma rotação exige revisão manual. A automação altera só a fórmula e não executa o binário baixado.
+
+O workflow usa o token temporário do GitHub Actions e requer permissão do repositório para criar PRs. O merge automático só ocorre se a variável de Actions `TAP_AUTO_MERGE` estiver em `true`. Sem ela, a PR aguarda merge manual. Nenhum dos modos aprova reviews ou ignora proteções da branch.
+
+Para conferir em um clone limpo, rode `./scripts/test.sh` e depois `./scripts/update.sh` com Bash, Ruby, GitHub CLI autenticado, OpenSSL 3, sha256sum, zip e unzip disponíveis. A atualização do tap não reinicia instalações locais.
